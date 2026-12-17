@@ -1,0 +1,40 @@
+{
+  "crops": [
+    {
+      "cropId": "turnip",
+      "name": "Củ cải trắng",
+      "seedCost": 20,
+      "sellPrice": 45,
+      "daysToGrow": 3,
+      "regrowDays": 0,
+      "isRegrowable": false
+    },
+    {
+      "cropId": "potato",
+      "name": "Khoai tây",
+      "seedCost": 40,
+      "sellPrice": 95,
+      "daysToGrow": 5,
+      "regrowDays": 0,
+      "isRegrowable": false
+    },
+    {
+      "cropId": "strawberry",
+      "name": "Dâu tây",
+      "seedCost": 100,
+      "sellPrice": 120,
+      "daysToGrow": 8,
+      "regrowDays": 4,
+      "isRegrowable": true
+    },
+    {
+      "cropId": "tomato",
+      "name": "Cà chua",
+      "seedCost": 50,
+      "sellPrice": 70,
+      "daysToGrow": 6,
+      "regrowDays": 3,
+      "isRegrowable": true
+    }
+  ]
+}
