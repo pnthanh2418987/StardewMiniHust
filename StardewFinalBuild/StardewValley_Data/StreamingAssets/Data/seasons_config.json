@@ -1,0 +1,39 @@
+{
+  "seasons": [
+    {
+      "seasonIndex": 1,
+      "seasonName": "Xuân Khởi Nghiệp",
+      "goalGold": 1500,
+      "maxDays": 14,
+      "rainProbability": 0.25
+    },
+    {
+      "seasonIndex": 2,
+      "seasonName": "Hè Nắng Hạn",
+      "goalGold": 2500,
+      "maxDays": 14,
+      "rainProbability": 0.10
+    },
+    {
+      "seasonIndex": 3,
+      "seasonName": "Thu Bội Thu",
+      "goalGold": 3500,
+      "maxDays": 14,
+      "rainProbability": 0.20
+    },
+    {
+      "seasonIndex": 4,
+      "seasonName": "Đông Giá Rét",
+      "goalGold": 4500,
+      "maxDays": 14,
+      "rainProbability": 0.15
+    },
+    {
+      "seasonIndex": 5,
+      "seasonName": "Hội Chợ Nông Sản",
+      "goalGold": 6000,
+      "maxDays": 14,
+      "rainProbability": 0.20
+    }
+  ]
+}
