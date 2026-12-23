@@ -420,11 +420,12 @@ namespace StardewMini.Core.Systems
         }
 
         public GameState EvaluateState(
-            Farmer farmer,
-            TimeWeatherSystem timeWeather,
-            SeasonConfig config,
-            FarmGrid grid = null,
-            ICropFactory cropFactory = null)
+                    Farmer farmer,
+                    TimeWeatherSystem timeWeather,
+                    SeasonConfig config,
+                    FarmGrid grid = null,
+                    ICropFactory cropFactory = null,
+                    int milestonesCleared = 0)
         {
             if (farmer == null) throw new ArgumentNullException(nameof(farmer));
             if (timeWeather == null) throw new ArgumentNullException(nameof(timeWeather));
@@ -438,10 +439,15 @@ namespace StardewMini.Core.Systems
                 int cycleLen = Math.Max(1, CycleLengthDays);
                 if (timeWeather.Day > cycleLen && (timeWeather.Day - 1) % cycleLen == 0)
                 {
-                    int completedCycleDay = timeWeather.Day - 1;
-                    int requiredQuota = GetCurrentQuotaGold(completedCycleDay, config);
-                    if (farmer.Gold < requiredQuota)
-                        return GameState.GameOver;
+                    int expectedMilestone = (timeWeather.Day - 1) / cycleLen;
+                    // Chỉ kiểm tra thua nếu mốc này CHƯA từng được pass
+                    if (milestonesCleared < expectedMilestone)
+                    {
+                        int completedCycleDay = timeWeather.Day - 1;
+                        int requiredQuota = GetCurrentQuotaGold(completedCycleDay, config);
+                        if (farmer.Gold < requiredQuota)
+                            return GameState.GameOver;
+                    }
                 }
 
                 return GameState.Playing;
@@ -458,7 +464,6 @@ namespace StardewMini.Core.Systems
 
             return GameState.Playing;
         }
-
         public bool IsSoftBankrupt(Farmer farmer, FarmGrid grid, ICropFactory cropFactory)
         {
             if (farmer == null) throw new ArgumentNullException(nameof(farmer));
@@ -822,7 +827,13 @@ namespace StardewMini.Core.Systems
 
             CheckMilestoneProgress();
 
-            GameState evaluated = Rules.EvaluateState(Farmer, TimeWeather, CurrentSeason, Grid, CropFactory);
+            GameState evaluated = Rules.EvaluateState(
+                Farmer,
+                TimeWeather,
+                CurrentSeason,
+                Grid,
+                CropFactory,
+                MilestonesCleared);
             SetState(evaluated);
         }
 
@@ -830,17 +841,17 @@ namespace StardewMini.Core.Systems
         {
             if (!Rules.EndlessMode || Farmer == null || TimeWeather == null) return;
 
+            int cycleLen = Math.Max(1, Rules.CycleLengthDays);
+            int currentMilestone = ((TimeWeather.Day - 1) / cycleLen) + 1;
             int quota = Rules.GetCurrentQuotaGold(TimeWeather.Day, CurrentSeason);
             if (quota <= 0) return;
 
-            int cleared = Farmer.Gold / quota;
-            if (cleared > MilestonesCleared)
+            if (Farmer.Gold >= quota && MilestonesCleared < currentMilestone)
             {
-                MilestonesCleared = cleared;
+                MilestonesCleared = currentMilestone;
                 OnMilestoneReached?.Invoke(MilestonesCleared, quota);
             }
         }
-
         private void SetState(GameState newState)
         {
             if (State == newState) return;

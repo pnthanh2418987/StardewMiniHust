@@ -1,5 +1,4 @@
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
@@ -178,7 +177,7 @@ namespace StardewMini.UnityApp
 
             SaveStorage.Save(saveSlotIndex, dto);
             SaveStorage.SaveMarketAndUpgrades(saveSlotIndex, Session);
-            SaveExtraState(saveSlotIndex);
+            SaveStorage.SaveWorldState(saveSlotIndex, Session);
         }
 
         public void LoadGame()
@@ -187,155 +186,23 @@ namespace StardewMini.UnityApp
             dayTransitionOverlay?.HideImmediate();
             if (Session == null || SaveStorage == null) return;
 
-            GameSaveDto dto = SaveStorage.Load(saveSlotIndex);
-            if (dto == null) return;
+            if (!SaveStorage.TryLoad(saveSlotIndex, out GameSaveDto dto) || dto == null)
+                return;
+
+            _currentSeasonIndex = Math.Clamp(dto.seasonIndex - 1, 0, Math.Max(0, (_seasons?.Length ?? 1) - 1));
 
             SaveStorage.LoadAndRestoreMarketAndUpgrades(saveSlotIndex, Session);
             TryRestoreDay(Session.TimeWeather, dto.day);
+            SaveStorage.LoadAndRestoreWorldState(saveSlotIndex, Session);
+            SaveStorage.RestoreFarmerState(Session, dto.stamina, dto.gold);
 
-            Session.Farmer.SetStamina(dto.stamina);
-
-            int deltaGold = dto.gold - Session.Farmer.Gold;
-            if (deltaGold > 0) Session.Farmer.AddGold(deltaGold);
-            else if (deltaGold < 0) Session.Farmer.SpendGold(-deltaGold);
-
-            LoadExtraState(saveSlotIndex);
-
-            // Đưa trạng thái về Playing nếu file save hợp lệ để tránh kẹt GameOver cũ
+            // Chỉ đưa về Playing nếu sau khi khôi phục vẫn còn đủ tài nguyên/điều kiện sống sót
             SetPropOrField(Session, "State", "_state", GameState.Playing);
 
             ApplyEndlessRules();
             farmerController?.SyncFromSession();
             farmGridView?.RefreshAll(Session.Grid);
             gameHudView?.Refresh(Session);
-        }
-
-        private string GetExtraSavePath(int slot) =>
-            Path.Combine(SaveDirectoryPath, $"slot_{slot}_extra.json");
-
-        private void SaveExtraState(int slot)
-        {
-            if (Session?.Grid == null || Session?.Farmer == null) return;
-
-            var extra = new ExtraSaveDto
-            {
-                width = Session.Grid.Width,
-                height = Session.Grid.Height
-            };
-
-            for (int y = 0; y < Session.Grid.Height; y++)
-            {
-                for (int x = 0; x < Session.Grid.Width; x++)
-                {
-                    var tile = Session.Grid.GetTile(x, y);
-                    if (tile == null) continue;
-
-                    bool isTilled = ReadBool(tile, "IsTilled", "isTilled", "Tilled");
-                    bool isWatered = ReadBool(tile, "IsWatered", "isWatered", "Watered");
-                    object crop = GetPropOrField(tile, "Crop", "crop") ?? GetPropOrField(tile, "PlantedCrop", "plantedCrop");
-
-                    if (!isTilled && !isWatered && crop == null) continue;
-
-                    extra.tiles.Add(new TileSaveDto
-                    {
-                        x = x,
-                        y = y,
-                        isTilled = isTilled,
-                        isWatered = isWatered,
-                        cropId = crop != null
-                            ? (GetPropOrField(crop, "CropId", "cropId") as string ?? GetPropOrField(crop, "Id", "id") as string)
-                            : null,
-                        growthDays = crop != null
-                            ? ReadInt(crop, "GrowthDays", "growthDays", "DaysGrown", "AgeDays")
-                            : 0,
-                        quality = crop != null
-                            ? GetPropOrField(crop, "Quality", "quality")?.ToString()
-                            : null
-                    });
-                }
-            }
-
-            object inv = Session.Farmer.Inventory;
-            if (inv != null)
-            {
-                object dictObj = GetPropOrField(inv, "Items", "_items") ?? GetPropOrField(inv, "Entries", "_entries");
-                if (dictObj is IDictionary dict)
-                {
-                    foreach (DictionaryEntry entry in dict)
-                    {
-                        if (entry.Key is string key && entry.Value is int count && count > 0)
-                        {
-                            extra.inventory.Add(new InventoryItemDto { itemId = key, count = count });
-                        }
-                    }
-                }
-            }
-
-            Directory.CreateDirectory(SaveDirectoryPath);
-            File.WriteAllText(GetExtraSavePath(slot), JsonUtility.ToJson(extra, true));
-        }
-
-        private void LoadExtraState(int slot)
-        {
-            string path = GetExtraSavePath(slot);
-            if (!File.Exists(path) || Session?.Grid == null) return;
-
-            var extra = JsonUtility.FromJson<ExtraSaveDto>(File.ReadAllText(path));
-            if (extra == null) return;
-
-            // Reset toàn bộ ô trước khi nạp
-            for (int y = 0; y < Session.Grid.Height; y++)
-            {
-                for (int x = 0; x < Session.Grid.Width; x++)
-                {
-                    var tile = Session.Grid.GetTile(x, y);
-                    if (tile == null) continue;
-                    SetPropOrField(tile, "IsTilled", "isTilled", false);
-                    SetPropOrField(tile, "IsWatered", "isWatered", false);
-                    SetPropOrField(tile, "Crop", "crop", null);
-                }
-            }
-
-            if (extra.tiles != null)
-            {
-                foreach (var t in extra.tiles)
-                {
-                    if (t.x < 0 || t.x >= Session.Grid.Width || t.y < 0 || t.y >= Session.Grid.Height) continue;
-                    var tile = Session.Grid.GetTile(t.x, t.y);
-                    if (tile == null) continue;
-
-                    SetPropOrField(tile, "IsTilled", "isTilled", t.isTilled);
-                    SetPropOrField(tile, "IsWatered", "isWatered", t.isWatered);
-
-                    if (!string.IsNullOrEmpty(t.cropId) && Session.CropFactory != null)
-                    {
-                        var crop = Session.CropFactory.CreateCrop(t.cropId);
-                        if (crop != null)
-                        {
-                            SetPropOrField(crop, "GrowthDays", "growthDays", t.growthDays);
-                            if (!string.IsNullOrEmpty(t.quality) && Enum.TryParse(t.quality, out CropQuality q))
-                                SetPropOrField(crop, "Quality", "quality", q);
-                            SetPropOrField(tile, "Crop", "crop", crop);
-                        }
-                    }
-                }
-            }
-
-            // Khôi phục Inventory nếu tồn tại dữ liệu
-            object inv = Session.Farmer?.Inventory;
-            if (inv != null && extra.inventory != null && extra.inventory.Count > 0)
-            {
-                object dictObj = GetPropOrField(inv, "Items", "_items") ?? GetPropOrField(inv, "Entries", "_entries");
-                if (dictObj is IDictionary dict)
-                {
-                    dict.Clear();
-                    foreach (var item in extra.inventory)
-                    {
-                        if (!string.IsNullOrEmpty(item.itemId) && item.count > 0)
-                            dict[item.itemId] = item.count;
-                    }
-                }
-            }
         }
 
         private void ApplyEndlessRules()
@@ -392,26 +259,6 @@ namespace StardewMini.UnityApp
             {
                 dayProp.SetValue(timeWeather, targetDay);
             }
-        }
-
-        private static bool ReadBool(object obj, params string[] names)
-        {
-            foreach (var n in names)
-            {
-                var v = GetPropOrField(obj, n, n);
-                if (v is bool b) return b;
-            }
-            return false;
-        }
-
-        private static int ReadInt(object obj, params string[] names)
-        {
-            foreach (var n in names)
-            {
-                var v = GetPropOrField(obj, n, n);
-                if (v is int i) return i;
-            }
-            return 0;
         }
 
         private static object GetPropOrField(object obj, string propName, string fieldName)
@@ -588,34 +435,6 @@ namespace StardewMini.UnityApp
                 return "{\"" + propertyName + "\":" + trimmed + "}";
 
             return rawJson;
-        }
-
-        [Serializable]
-        private sealed class ExtraSaveDto
-        {
-            public int width;
-            public int height;
-            public List<TileSaveDto> tiles = new List<TileSaveDto>();
-            public List<InventoryItemDto> inventory = new List<InventoryItemDto>();
-        }
-
-        [Serializable]
-        private sealed class TileSaveDto
-        {
-            public int x;
-            public int y;
-            public bool isTilled;
-            public bool isWatered;
-            public string cropId;
-            public int growthDays;
-            public string quality;
-        }
-
-        [Serializable]
-        private sealed class InventoryItemDto
-        {
-            public string itemId;
-            public int count;
         }
 
         [Serializable]

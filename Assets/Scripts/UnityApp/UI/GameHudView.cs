@@ -94,7 +94,7 @@ namespace StardewMini.UnityApp
             _bootstrap = bootstrap;
             _highScoreTracker = FindAnyObjectByType<EndlessHighScoreTracker>();
 
-            if (autoWireOnBind)
+            if (autoWireOnBind || (dayWeatherText == null && goldQuotaText == null && marketText == null))
                 AutoWireCozyHudSlots();
 
             if (!preserveInspectorVisuals)
@@ -210,6 +210,25 @@ namespace StardewMini.UnityApp
             }
         }
 
+        private void EnsureHudTextVisible(Text txt)
+        {
+            if (txt == null) return;
+            if (!txt.gameObject.activeSelf) txt.gameObject.SetActive(true);
+            if (!txt.enabled) txt.enabled = true;
+
+            if (txt.font == null)
+            {
+                txt.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf")
+                    ?? Resources.GetBuiltinResource<Font>("Arial.ttf");
+            }
+
+            Color c = txt.color;
+            if (c.a <= 0.05f)
+            {
+                txt.color = new Color(hudTextColor.r, hudTextColor.g, hudTextColor.b, 1f);
+            }
+        }
+
         private void FillMissingIconsOnly()
         {
             if (goldIconImage != null && goldIconImage.sprite == null && goldIconSprite != null)
@@ -309,6 +328,12 @@ namespace StardewMini.UnityApp
             int targetGold)
         {
             if (tw == null || farmer == null || session.CurrentSeason == null) return;
+
+            EnsureHudTextVisible(dayWeatherText);
+            EnsureHudTextVisible(goldQuotaText);
+            EnsureHudTextVisible(marketText);
+            EnsureHudTextVisible(bestScoreText);
+            EnsureHudTextVisible(quotaCompactText);
 
             int seeds = farmer.Inventory?.GetCount(ShopSystem.GetSeedItemId(DefaultCropId)) ?? 0;
             int legacyCrops = farmer.Inventory?.GetCount(DefaultCropId) ?? 0;
