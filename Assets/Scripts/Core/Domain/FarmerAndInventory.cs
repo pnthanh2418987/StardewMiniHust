@@ -50,7 +50,7 @@ namespace StardewMini.Core.Domain
         private IToolStrategy _equippedTool;
 
         public string Name { get; }
-        public int MaxStamina { get; }
+        public int MaxStamina { get; private set; }
         public int Stamina { get; private set; }
         public int Gold { get; private set; }
         public GridCoord Position { get; private set; }
@@ -108,6 +108,14 @@ namespace StardewMini.Core.Domain
         public void SetStamina(int value)
         {
             Stamina = Math.Clamp(value, 0, MaxStamina);
+            OnStaminaChanged?.Invoke(Stamina, MaxStamina);
+        }
+
+        public void IncreaseMaxStamina(int amount)
+        {
+            if (amount <= 0) return;
+            MaxStamina += amount;
+            Stamina = Math.Min(MaxStamina, Stamina + amount);
             OnStaminaChanged?.Invoke(Stamina, MaxStamina);
         }
 

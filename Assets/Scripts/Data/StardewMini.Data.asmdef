@@ -2,7 +2,8 @@
     "name": "StardewMini.Data",
     "rootNamespace": "",
     "references": [
-        "NewAssembly"
+        "NewAssembly",
+        "StardewMini.Core"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

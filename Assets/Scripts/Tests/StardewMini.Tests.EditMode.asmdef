@@ -1,19 +1,23 @@
 {
-    "name": "StardewMini.UnityApp",
-    "rootNamespace": "",
+    "name": "StardewMini.Tests.EditMode",
+    "rootNamespace": "StardewMini.Tests.EditMode",
     "references": [
-        "GUID:69df780d8f615164d9f52ba8cc57436d",
-        "GUID:6a3c55152c4f18641959181917eff466"
+        "StardewMini.Data",
+        "StardewMini.Core"
     ],
-    "includePlatforms": [],
-    "excludePlatforms": [
+    "includePlatforms": [
         "Editor"
     ],
+    "excludePlatforms": [],
     "allowUnsafeCode": false,
-    "overrideReferences": false,
-    "precompiledReferences": [],
-    "autoReferenced": true,
-    "defineConstraints": [],
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
     "versionDefines": [],
     "noEngineReferences": false
 }

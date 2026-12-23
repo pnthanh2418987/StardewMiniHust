@@ -131,6 +131,7 @@ namespace StardewMini.Core.Patterns
     public sealed class SeedPlanterStrategy : IToolStrategy
     {
         public const int DefaultStaminaCost = 1;
+        private const string SeedSuffix = "_seed";
 
         private readonly ICropFactory _cropFactory;
         private readonly string _defaultSeedId;
@@ -157,10 +158,15 @@ namespace StardewMini.Core.Patterns
             ICropFactory factory = ResolveCropFactory(context);
             if (factory == null) return false;
 
-            string seedId = ResolveSeedId(context);
-            if (string.IsNullOrWhiteSpace(seedId)) return false;
+            string rawId = ResolveSeedId(context);
+            if (string.IsNullOrWhiteSpace(rawId)) return false;
 
-            return context.Farmer.Inventory.GetCount(seedId) > 0;
+            string cropId = NormalizeCropId(rawId);
+            if (!factory.HasCrop(cropId)) return false;
+
+            string seedItemId = ToSeedItemId(cropId);
+            return context.Farmer.Inventory.GetCount(seedItemId) > 0 ||
+                   context.Farmer.Inventory.GetCount(cropId) > 0;
         }
 
         public bool Execute(ToolExecutionContext context)
@@ -169,16 +175,20 @@ namespace StardewMini.Core.Patterns
             if (!CanExecute(context)) return false;
 
             ICropFactory factory = ResolveCropFactory(context);
-            string seedId = ResolveSeedId(context);
+            string rawId = ResolveSeedId(context);
+            string cropId = NormalizeCropId(rawId);
+            string seedItemId = ToSeedItemId(cropId);
 
             // Validate and build crop before spending stamina or consuming inventory.
-            CropBase crop = factory.CreateCrop(seedId);
+            CropBase crop = factory.CreateCrop(cropId);
 
-            context.Farmer.ConsumeStamina(StaminaCost);
-            if (!context.Farmer.Inventory.RemoveItem(seedId, 1))
+            bool removedSeed = context.Farmer.Inventory.RemoveItem(seedItemId, 1);
+            if (!removedSeed && !context.Farmer.Inventory.RemoveItem(cropId, 1))
             {
                 return false;
             }
+
+            context.Farmer.ConsumeStamina(StaminaCost);
 
             FarmTile tile = context.Grid.GetTile(context.TargetCoord.X, context.TargetCoord.Y);
             tile.Plant(crop);
@@ -193,6 +203,22 @@ namespace StardewMini.Core.Patterns
         private string ResolveSeedId(ToolExecutionContext context)
         {
             return !string.IsNullOrWhiteSpace(context.SeedId) ? context.SeedId : _defaultSeedId;
+        }
+
+        private static string NormalizeCropId(string id)
+        {
+            if (string.IsNullOrWhiteSpace(id)) return string.Empty;
+            return id.EndsWith(SeedSuffix, StringComparison.OrdinalIgnoreCase)
+                ? id.Substring(0, id.Length - SeedSuffix.Length)
+                : id;
+        }
+
+        private static string ToSeedItemId(string cropId)
+        {
+            if (string.IsNullOrWhiteSpace(cropId)) return string.Empty;
+            return cropId.EndsWith(SeedSuffix, StringComparison.OrdinalIgnoreCase)
+                ? cropId
+                : cropId + SeedSuffix;
         }
     }
 
@@ -218,10 +244,12 @@ namespace StardewMini.Core.Patterns
         {
             return ToolStrategyHelper.ExecuteOnTile(this, context, CanHarvest, tile =>
             {
-                int harvestedGold = tile.Harvest();
-                if (harvestedGold > 0)
+                string cropId = tile.Crop?.CropId;
+                int harvestedResult = tile.Harvest();
+
+                if (!string.IsNullOrWhiteSpace(cropId) && harvestedResult > 0)
                 {
-                    context.Farmer.AddGold(harvestedGold);
+                    context.Farmer.Inventory.AddItem(cropId, 1);
                 }
             });
         }
@@ -231,7 +259,6 @@ namespace StardewMini.Core.Patterns
             return tile.HasCrop && tile.Crop.IsMature;
         }
     }
-
     public interface ICropFactory
     {
         bool HasCrop(string cropId);

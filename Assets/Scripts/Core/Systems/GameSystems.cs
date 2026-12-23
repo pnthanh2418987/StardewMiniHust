@@ -5,13 +5,28 @@ using StardewMini.Core.Patterns;
 
 namespace StardewMini.Core.Systems
 {
-    public sealed record SeasonConfig(
-        int SeasonIndex,
-        string SeasonName,
-        int GoalGold,
-        int MaxDays,
-        double RainProbability
-    );
+    public sealed class SeasonConfig
+    {
+        public int SeasonIndex { get; }
+        public string SeasonName { get; }
+        public int GoalGold { get; }
+        public int MaxDays { get; }
+        public double RainProbability { get; }
+
+        public SeasonConfig(
+            int seasonIndex,
+            string seasonName,
+            int goalGold,
+            int maxDays,
+            double rainProbability)
+        {
+            SeasonIndex = seasonIndex;
+            SeasonName = seasonName;
+            GoalGold = goalGold;
+            MaxDays = maxDays;
+            RainProbability = rainProbability;
+        }
+    }
 
     public sealed class TimeWeatherSystem
     {
@@ -108,13 +123,177 @@ namespace StardewMini.Core.Systems
         }
     }
 
+    public sealed class MarketSystem
+    {
+        private readonly Dictionary<string, float> _todayMult =
+            new Dictionary<string, float>(StringComparer.OrdinalIgnoreCase);
+        private readonly Dictionary<string, float> _tomorrowMult =
+            new Dictionary<string, float>(StringComparer.OrdinalIgnoreCase);
+        private readonly Dictionary<string, float> _dayAfterMult =
+            new Dictionary<string, float>(StringComparer.OrdinalIgnoreCase);
+        private readonly Random _rng;
+
+        public MarketSystem(Random rng = null)
+        {
+            _rng = rng ?? new Random();
+        }
+
+        public float GetMultiplier(string cropId)
+            => !string.IsNullOrWhiteSpace(cropId) && _todayMult.TryGetValue(cropId, out float v) ? v : 1.0f;
+
+        public float GetForecastMultiplier(string cropId)
+            => !string.IsNullOrWhiteSpace(cropId) && _tomorrowMult.TryGetValue(cropId, out float v) ? v : 1.0f;
+
+        public float GetDayAfterMultiplier(string cropId)
+            => !string.IsNullOrWhiteSpace(cropId) && _dayAfterMult.TryGetValue(cropId, out float v) ? v : 1.0f;
+
+        public MarketTrend GetTrend(float multiplier)
+        {
+            if (multiplier < 0.80f) return MarketTrend.Crash;
+            if (multiplier < 1.20f) return MarketTrend.Normal;
+            if (multiplier < 1.60f) return MarketTrend.Rising;
+            return MarketTrend.Boom;
+        }
+
+        public void RollForNewSeason(IEnumerable<string> cropIds)
+        {
+            _todayMult.Clear();
+            _tomorrowMult.Clear();
+            _dayAfterMult.Clear();
+            if (cropIds == null) return;
+
+            foreach (string id in cropIds)
+            {
+                if (string.IsNullOrWhiteSpace(id)) continue;
+                _todayMult[id] = RollMultiplier();
+                _tomorrowMult[id] = RollMultiplier();
+                _dayAfterMult[id] = RollMultiplier();
+            }
+        }
+
+        public void AdvanceDay(IEnumerable<string> cropIds)
+        {
+            if (cropIds == null) return;
+
+            foreach (string id in cropIds)
+            {
+                if (string.IsNullOrWhiteSpace(id)) continue;
+                _todayMult[id] = _tomorrowMult.TryGetValue(id, out float t1) ? t1 : RollMultiplier();
+                _tomorrowMult[id] = _dayAfterMult.TryGetValue(id, out float t2) ? t2 : RollMultiplier();
+                _dayAfterMult[id] = RollMultiplier();
+            }
+        }
+
+        public void RestoreState(string cropId, float today, float tomorrow, float dayAfter)
+        {
+            if (string.IsNullOrWhiteSpace(cropId)) return;
+            _todayMult[cropId] = today;
+            _tomorrowMult[idOrFallback(cropId)] = tomorrow;
+            _dayAfterMult[cropId] = dayAfter;
+        }
+
+        private static string idOrFallback(string cropId) => cropId;
+
+        private float RollMultiplier()
+        {
+            double r = _rng.NextDouble();
+            if (r < 0.15) return 0.65f; // Crash
+            if (r < 0.62) return 1.00f; // Normal
+            if (r < 0.88) return 1.35f; // Rising
+            return 1.75f;               // Boom
+        }
+    }
+
+    public sealed class RhythmQualityTracker
+    {
+        private readonly Dictionary<string, int> _tileQualityPoints = new Dictionary<string, int>();
+        private readonly Dictionary<string, int> _tileSamples = new Dictionary<string, int>();
+
+        public int ComboCount { get; private set; }
+        public float LastActionTime { get; private set; }
+        public float ComboWindowSeconds { get; set; } = 1.6f;
+
+        private static string Key(GridCoord c) => $"{c.X},{c.Y}";
+
+        public int RegisterRhythmHit(QteRating rating, float currentTime)
+        {
+            if (rating == QteRating.Miss)
+            {
+                ComboCount = 0;
+                LastActionTime = currentTime;
+                return 0;
+            }
+
+            if (currentTime - LastActionTime <= ComboWindowSeconds)
+                ComboCount = Math.Min(8, ComboCount + 1);
+            else
+                ComboCount = 1;
+
+            LastActionTime = currentTime;
+            return ComboCount;
+        }
+
+        public void RecordTileQte(GridCoord coord, QteRating rating)
+        {
+            string k = Key(coord);
+            int delta = rating == QteRating.Perfect ? 3 : (rating == QteRating.Good ? 1 : -2);
+
+            _tileQualityPoints[k] = (_tileQualityPoints.TryGetValue(k, out int p) ? p : 0) + delta;
+            _tileSamples[k] = (_tileSamples.TryGetValue(k, out int s) ? s : 0) + 1;
+        }
+
+        public CropQuality ResolveHarvestQuality(GridCoord coord, int fertilizerLevel, bool isRainy, QteRating harvestRating)
+        {
+            string k = Key(coord);
+            int samples = _tileSamples.TryGetValue(k, out int s) ? s : 0;
+            int points = _tileQualityPoints.TryGetValue(k, out int p) ? p : 0;
+
+            if (isRainy) points += 1;
+
+            float avg = samples > 0 ? (float)points / samples : 1f;
+            int tier;
+            if (avg < -0.5f) tier = 0;       // Poor
+            else if (avg < 0.9f) tier = 1;   // Normal
+            else if (avg < 1.8f) tier = 2;   // Silver
+            else if (avg < 2.6f) tier = 3;   // Gold
+            else tier = 4;                   // Iridium
+
+            if (harvestRating == QteRating.Miss && tier > 0) tier--;
+            else if (harvestRating == QteRating.Perfect && tier < 4) tier++;
+
+            tier = Math.Max(tier, Math.Clamp(fertilizerLevel, 0, 2));
+
+            _tileQualityPoints.Remove(k);
+            _tileSamples.Remove(k);
+            return (CropQuality)tier;
+        }
+
+        public void Clear()
+        {
+            _tileQualityPoints.Clear();
+            _tileSamples.Clear();
+            ComboCount = 0;
+            LastActionTime = 0f;
+        }
+    }
+
     public sealed class ShopSystem
     {
+        public const string SeedSuffix = "_seed";
+
         private readonly ICropFactory _cropFactory;
 
         public ShopSystem(ICropFactory cropFactory)
         {
             _cropFactory = cropFactory ?? throw new ArgumentNullException(nameof(cropFactory));
+        }
+
+        public static string GetSeedItemId(string cropId)
+        {
+            if (string.IsNullOrWhiteSpace(cropId)) return string.Empty;
+            return cropId.EndsWith(SeedSuffix, StringComparison.Ordinal)
+                ? cropId
+                : cropId + SeedSuffix;
         }
 
         public IReadOnlyCollection<CropSpec> GetAvailableCrops()
@@ -142,21 +321,44 @@ namespace StardewMini.Core.Systems
             int totalCost = (int)totalCostLong;
             if (!farmer.SpendGold(totalCost)) return false;
 
-            farmer.Inventory.AddItem(spec.CropId, quantity);
+            farmer.Inventory.AddItem(GetSeedItemId(spec.CropId), quantity);
             return true;
         }
 
         public bool SellCrop(Farmer farmer, string cropId, int quantity = 1)
         {
+            return SellCrop(farmer, cropId, 1.0f, quantity);
+        }
+
+        public bool SellCrop(Farmer farmer, string cropId, float marketMultiplier, int quantity = 1)
+        {
             if (farmer == null) throw new ArgumentNullException(nameof(farmer));
             if (!TryGetValidSpec(cropId, quantity, out CropSpec spec)) return false;
 
-            long totalGoldLong = (long)spec.SellPrice * quantity;
-            if (totalGoldLong > int.MaxValue) return false;
-
             if (!farmer.Inventory.RemoveItem(spec.CropId, quantity)) return false;
 
-            farmer.AddGold((int)totalGoldLong);
+            float unitPrice = spec.SellPrice * Math.Max(0.25f, marketMultiplier);
+            int totalGold = Math.Max(1, (int)Math.Round(unitPrice * quantity));
+            farmer.AddGold(totalGold);
+            return true;
+        }
+
+        public bool SellCropWithQuality(
+            Farmer farmer,
+            string cropId,
+            CropQuality quality,
+            float marketMultiplier,
+            int quantity = 1)
+        {
+            if (farmer == null) throw new ArgumentNullException(nameof(farmer));
+            if (!TryGetValidSpec(cropId, quantity, out CropSpec spec)) return false;
+
+            string invKey = quality.ToInventoryKey(spec.CropId);
+            if (!farmer.Inventory.RemoveItem(invKey, quantity)) return false;
+
+            float unitPrice = spec.SellPrice * quality.GetPriceMultiplier() * Math.Max(0.25f, marketMultiplier);
+            int totalGold = Math.Max(1, (int)Math.Round(unitPrice * quantity));
+            farmer.AddGold(totalGold);
             return true;
         }
 
@@ -174,6 +376,20 @@ namespace StardewMini.Core.Systems
 
     public sealed class RuleEngine
     {
+        public bool EndlessMode { get; set; } = true;
+        public int BaseQuotaGold { get; set; } = 350;
+        public int QuotaStepPerCycle { get; set; } = 250;
+        public int CycleLengthDays { get; set; } = 7;
+
+        public int GetCurrentQuotaGold(int day, SeasonConfig config = null)
+        {
+            int safeDay = Math.Max(1, day);
+            int baseGoal = BaseQuotaGold > 0 ? BaseQuotaGold : (config?.GoalGold ?? 350);
+            int cycleLen = Math.Max(1, CycleLengthDays);
+            int cycleIndex = (safeDay - 1) / cycleLen;
+            return baseGoal + cycleIndex * Math.Max(0, QuotaStepPerCycle);
+        }
+
         public bool ShouldFaint(Farmer farmer, TimeWeatherSystem timeWeather)
         {
             if (farmer == null) throw new ArgumentNullException(nameof(farmer));
@@ -213,6 +429,23 @@ namespace StardewMini.Core.Systems
             if (farmer == null) throw new ArgumentNullException(nameof(farmer));
             if (timeWeather == null) throw new ArgumentNullException(nameof(timeWeather));
             if (config == null) throw new ArgumentNullException(nameof(config));
+
+            if (EndlessMode)
+            {
+                if (grid != null && cropFactory != null && IsSoftBankrupt(farmer, grid, cropFactory))
+                    return GameState.GameOver;
+
+                int cycleLen = Math.Max(1, CycleLengthDays);
+                if (timeWeather.Day > cycleLen && (timeWeather.Day - 1) % cycleLen == 0)
+                {
+                    int completedCycleDay = timeWeather.Day - 1;
+                    int requiredQuota = GetCurrentQuotaGold(completedCycleDay, config);
+                    if (farmer.Gold < requiredQuota)
+                        return GameState.GameOver;
+                }
+
+                return GameState.Playing;
+            }
 
             if (timeWeather.Day <= config.MaxDays && farmer.Gold >= config.GoalGold)
                 return GameState.Victory;
@@ -270,8 +503,20 @@ namespace StardewMini.Core.Systems
         {
             foreach (KeyValuePair<string, int> entry in farmer.Inventory.Items)
             {
-                if (entry.Value > 0 && cropFactory.HasCrop(entry.Key))
+                if (entry.Value <= 0 || string.IsNullOrWhiteSpace(entry.Key)) continue;
+                if (cropFactory.HasCrop(entry.Key)) return true;
+
+                if (entry.Key.EndsWith(ShopSystem.SeedSuffix, StringComparison.Ordinal))
+                {
+                    string cropId = entry.Key.Substring(0, entry.Key.Length - ShopSystem.SeedSuffix.Length);
+                    if (cropFactory.HasCrop(cropId)) return true;
+                }
+
+                if (CropQualityExtensions.TryParseInventoryKey(entry.Key, out string qualityCropId, out _) &&
+                    cropFactory.HasCrop(qualityCropId))
+                {
                     return true;
+                }
             }
 
             return false;
@@ -314,18 +559,26 @@ namespace StardewMini.Core.Systems
         public ShopSystem Shop { get; }
         public RuleEngine Rules { get; }
         public ICropFactory CropFactory { get; }
+        public MarketSystem Market { get; }
+        public RhythmQualityTracker Rhythm { get; }
+        public FarmUpgrades Upgrades { get; }
         public GameState State { get; private set; }
         public SeasonConfig CurrentSeason { get; private set; }
+        public int MilestonesCleared { get; private set; }
 
         public event Action<GameState> OnGameStateChanged;
         public event Action<SeasonConfig> OnSeasonStarted;
         public event Action OnFainted;
+        public event Action<int, int> OnMilestoneReached;
 
-        public GameSession(ICropFactory cropFactory, RuleEngine ruleEngine = null)
+        public GameSession(ICropFactory cropFactory, RuleEngine ruleEngine = null, Random random = null)
         {
             CropFactory = cropFactory ?? throw new ArgumentNullException(nameof(cropFactory));
             Rules = ruleEngine ?? new RuleEngine();
             Shop = new ShopSystem(CropFactory);
+            Market = new MarketSystem(random);
+            Rhythm = new RhythmQualityTracker();
+            Upgrades = new FarmUpgrades();
             State = GameState.Paused;
         }
 
@@ -340,7 +593,7 @@ namespace StardewMini.Core.Systems
             float minutesPerSecond = TimeWeatherSystem.DefaultMinutesPerSecond,
             Random random = null,
             RuleEngine ruleEngine = null)
-            : this(cropFactory, ruleEngine)
+            : this(cropFactory, ruleEngine, random)
         {
             StartNewSeason(
                 seasonConfig,
@@ -371,6 +624,11 @@ namespace StardewMini.Core.Systems
             Grid = new FarmGrid(gridWidth, gridHeight);
             Farmer = new Farmer(farmerName, maxStamina, startingGold, new GridCoord(0, 0));
             TimeWeather = new TimeWeatherSystem(seasonConfig.RainProbability, minutesPerSecond, random);
+
+            MilestonesCleared = 0;
+            Rhythm.Clear();
+            Upgrades.Restore(0, 0, false);
+            Market.RollForNewSeason(GetCropIds());
 
             SetState(GameState.Playing);
             OnSeasonStarted?.Invoke(CurrentSeason);
@@ -418,6 +676,7 @@ namespace StardewMini.Core.Systems
             TimeWeather.AdvanceToNextDay();
             Farmer.RestoreStaminaFull();
             RuleEngine.AdvanceFarmGridDay(Grid, TimeWeather.CurrentWeather == WeatherType.Rainy);
+            Market.AdvanceDay(GetCropIds());
 
             EvaluateAndUpdateState();
             return true;
@@ -430,8 +689,32 @@ namespace StardewMini.Core.Systems
 
         public bool UseToolAt(GridCoord coord, string seedId = null)
         {
+            return UseToolAtWithQte(coord, QteRating.Good, 0f, seedId, out _);
+        }
+
+        public bool UseToolAtWithQte(
+            GridCoord coord,
+            QteRating rating,
+            float nowSeconds,
+            string seedId,
+            out CropQuality? harvestedQuality)
+        {
+            harvestedQuality = null;
             if (State != GameState.Playing || Farmer == null || Grid == null)
                 return false;
+
+            string toolName = Farmer.EquippedTool?.ToolName ?? string.Empty;
+            bool isScythe = string.Equals(toolName, "Scythe", StringComparison.OrdinalIgnoreCase);
+
+            string preHarvestCropId = null;
+            if (isScythe && Grid.InBounds(coord.X, coord.Y))
+            {
+                FarmTile tile = Grid.GetTile(coord.X, coord.Y);
+                if (tile.HasCrop && tile.Crop.IsMature)
+                {
+                    preHarvestCropId = tile.Crop.CropId;
+                }
+            }
 
             bool executed;
             try
@@ -447,6 +730,34 @@ namespace StardewMini.Core.Systems
 
                 EvaluateAndUpdateState();
                 return false;
+            }
+
+            if (executed)
+            {
+                Rhythm.RegisterRhythmHit(rating, nowSeconds);
+                if (!isScythe)
+                {
+                    Rhythm.RecordTileQte(coord, rating);
+                }
+
+                if (rating == QteRating.Miss && Farmer.Stamina > 0)
+                {
+                    try { Farmer.ConsumeStamina(1); } catch (OutOfStaminaException) { }
+                }
+                else if (rating == QteRating.Perfect && Farmer.Stamina < Farmer.MaxStamina)
+                {
+                    Farmer.SetStamina(Math.Min(Farmer.MaxStamina, Farmer.Stamina + 1));
+                }
+
+                if (isScythe && !string.IsNullOrWhiteSpace(preHarvestCropId))
+                {
+                    bool isRainy = TimeWeather.CurrentWeather == WeatherType.Rainy;
+                    CropQuality quality = Rhythm.ResolveHarvestQuality(coord, Upgrades.FertilizerLevel, isRainy, rating);
+                    harvestedQuality = quality;
+
+                    Farmer.Inventory.RemoveItem(preHarvestCropId, 1);
+                    Farmer.Inventory.AddItem(quality.ToInventoryKey(preHarvestCropId), 1);
+                }
             }
 
             if (Rules.ShouldFaint(Farmer, TimeWeather))
@@ -471,14 +782,37 @@ namespace StardewMini.Core.Systems
         {
             if (State != GameState.Playing) return false;
 
-            bool sold = Shop.SellCrop(Farmer, cropId, quantity);
+            float mult = Market.GetMultiplier(cropId);
+            bool sold = Shop.SellCrop(Farmer, cropId, mult, quantity);
             EvaluateAndUpdateState();
             return sold;
+        }
+
+        public bool SellCropWithQuality(string cropId, CropQuality quality, int quantity = 1)
+        {
+            if (State != GameState.Playing) return false;
+
+            float mult = Market.GetMultiplier(cropId);
+            bool sold = Shop.SellCropWithQuality(Farmer, cropId, quality, mult, quantity);
+            EvaluateAndUpdateState();
+            return sold;
+        }
+
+        private List<string> GetCropIds()
+        {
+            var ids = new List<string>();
+            foreach (CropSpec spec in CropFactory.GetAllSpecs())
+            {
+                if (spec != null && !string.IsNullOrWhiteSpace(spec.CropId))
+                    ids.Add(spec.CropId);
+            }
+            return ids;
         }
 
         private void HandleFaint()
         {
             Rules.ApplyFaintPenalty(Farmer, TimeWeather, Grid);
+            Market.AdvanceDay(GetCropIds());
             OnFainted?.Invoke();
         }
 
@@ -486,8 +820,25 @@ namespace StardewMini.Core.Systems
         {
             if (State != GameState.Playing) return;
 
+            CheckMilestoneProgress();
+
             GameState evaluated = Rules.EvaluateState(Farmer, TimeWeather, CurrentSeason, Grid, CropFactory);
             SetState(evaluated);
+        }
+
+        private void CheckMilestoneProgress()
+        {
+            if (!Rules.EndlessMode || Farmer == null || TimeWeather == null) return;
+
+            int quota = Rules.GetCurrentQuotaGold(TimeWeather.Day, CurrentSeason);
+            if (quota <= 0) return;
+
+            int cleared = Farmer.Gold / quota;
+            if (cleared > MilestonesCleared)
+            {
+                MilestonesCleared = cleared;
+                OnMilestoneReached?.Invoke(MilestonesCleared, quota);
+            }
         }
 
         private void SetState(GameState newState)

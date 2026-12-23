@@ -1,0 +1,53 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &3355461834972849919
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5695570244498514919}
+  - component: {fileID: 3013448941262612483}
+  m_Layer: 0
+  m_Name: FarmGrid
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &5695570244498514919
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3355461834972849919}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &3013448941262612483
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3355461834972849919}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d721417bd56b3a2439ebb14bc0c37fe8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: StardewMini.UnityApp::StardewMini.UnityApp.FarmGridView
+  tilePrefab: {fileID: 2283046911993503481, guid: 56e13189de994084d83abd2328991786, type: 3}
+  tileSize: 1
+  grassColor: {r: 0.36, g: 0.66, b: 0.28, a: 1}
+  tilledColor: {r: 0.56, g: 0.39, b: 0.24, a: 1}
+  wateredColor: {r: 0.31, g: 0.2, b: 0.12, a: 1}
+  growingCropColor: {r: 0.2, g: 0.85, b: 0.35, a: 1}
+  matureCropColor: {r: 0.98, g: 0.78, b: 0.15, a: 1}

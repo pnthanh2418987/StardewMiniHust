@@ -1,9 +1,7 @@
 {
-    "name": "NewAssembly",
-    "rootNamespace": "",
-    "references": [
-        "GUID:69df780d8f615164d9f52ba8cc57436d"
-    ],
+    "name": "StardewMini.Core",
+    "rootNamespace": "StardewMini.Core",
+    "references": [],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,
@@ -11,12 +9,6 @@
     "precompiledReferences": [],
     "autoReferenced": true,
     "defineConstraints": [],
-    "versionDefines": [
-        {
-            "name": "Select...",
-            "expression": "",
-            "define": ""
-        }
-    ],
+    "versionDefines": [],
     "noEngineReferences": true
 }
