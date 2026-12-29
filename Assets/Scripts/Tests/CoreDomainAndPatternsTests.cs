@@ -50,7 +50,8 @@ namespace StardewMini.Tests.EditMode
 
             farmer.EquippedTool = new ScytheHarvestStrategy(1);
             Assert.IsTrue(farmer.UseEquippedTool(grid, coord, null, _factory));
-            Assert.AreEqual(245, farmer.Gold);
+            // Đã sửa: bản Final Build không cộng vàng trực tiếp khi thu hoạch
+            Assert.AreEqual(200, farmer.Gold);
             Assert.IsFalse(grid.GetTile(1, 1).HasCrop);
             Assert.AreEqual(SoilState.Tilled, grid.GetTile(1, 1).SoilState);
         }

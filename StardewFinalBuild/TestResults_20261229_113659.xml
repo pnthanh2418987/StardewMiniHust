@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="14" result="Failed(Child)" total="14" passed="11" failed="3" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-29 04:36:48Z" end-time="2026-12-29 04:36:48Z" duration="0.0969416">
+  <test-suite type="TestSuite" id="1027" name="StardewValley" fullname="StardewValley" runstate="Runnable" testcasecount="14" result="Failed" site="Child" start-time="2026-12-29 04:36:48Z" end-time="2026-12-29 04:36:48Z" duration="0.096942" total="14" passed="11" failed="3" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="Assembly" id="1019" name="StardewMini.Tests.EditMode.dll" fullname="D:/StardewValley/Library/ScriptAssemblies/StardewMini.Tests.EditMode.dll" runstate="Runnable" testcasecount="14" result="Failed" site="Child" start-time="2026-12-29 04:36:48Z" end-time="2026-12-29 04:36:48Z" duration="0.087307" total="14" passed="11" failed="3" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="24732" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestSuite" id="1020" name="StardewMini" fullname="StardewMini" runstate="Runnable" testcasecount="14" result="Failed" site="Child" start-time="2026-12-29 04:36:48Z" end-time="2026-12-29 04:36:48Z" duration="0.086399" total="14" passed="11" failed="3" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-suite type="TestSuite" id="1021" name="Tests" fullname="StardewMini.Tests" runstate="Runnable" testcasecount="14" result="Failed" site="Child" start-time="2026-12-29 04:36:48Z" end-time="2026-12-29 04:36:48Z" duration="0.084562" total="14" passed="11" failed="3" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <failure>
+            <message><![CDATA[One or more child tests had errors]]></message>
+          </failure>
+          <test-suite type="TestSuite" id="1022" name="EditMode" fullname="StardewMini.Tests.EditMode" runstate="Runnable" testcasecount="14" result="Failed" site="Child" start-time="2026-12-29 04:36:48Z" end-time="2026-12-29 04:36:48Z" duration="0.084296" total="14" passed="11" failed="3" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <failure>
+              <message><![CDATA[One or more child tests had errors]]></message>
+            </failure>
+            <test-suite type="TestFixture" id="1001" name="AdditionalCoreTests" fullname="StardewMini.Tests.EditMode.AdditionalCoreTests" classname="StardewMini.Tests.EditMode.AdditionalCoreTests" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-12-29 04:36:48Z" end-time="2026-12-29 04:36:48Z" duration="0.039711" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1002" name="TC_Add1_PlantOnGrass_Fails_And_DoesNotConsumeSeed" fullname="StardewMini.Tests.EditMode.AdditionalCoreTests.TC_Add1_PlantOnGrass_Fails_And_DoesNotConsumeSeed" methodname="TC_Add1_PlantOnGrass_Fails_And_DoesNotConsumeSeed" classname="StardewMini.Tests.EditMode.AdditionalCoreTests" runstate="Runnable" seed="1067353556" result="Passed" start-time="2026-12-29 04:36:48Z" end-time="2026-12-29 04:36:48Z" duration="0.018190" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1003" name="TC_Add2_Crop_DoesNotGrow_WhenNotWatered" fullname="StardewMini.Tests.EditMode.AdditionalCoreTests.TC_Add2_Crop_DoesNotGrow_WhenNotWatered" methodname="TC_Add2_Crop_DoesNotGrow_WhenNotWatered" classname="StardewMini.Tests.EditMode.AdditionalCoreTests" runstate="Runnable" seed="1499213146" result="Passed" start-time="2026-12-29 04:36:48Z" end-time="2026-12-29 04:36:48Z" duration="0.000818" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1004" name="TC_Add3_RainyDay_AdvancesCropGrowth_WithoutManualWatering" fullname="StardewMini.Tests.EditMode.AdditionalCoreTests.TC_Add3_RainyDay_AdvancesCropGrowth_WithoutManualWatering" methodname="TC_Add3_RainyDay_AdvancesCropGrowth_WithoutManualWatering" classname="StardewMini.Tests.EditMode.AdditionalCoreTests" runstate="Runnable" seed="886951831" result="Passed" start-time="2026-12-29 04:36:48Z" end-time="2026-12-29 04:36:48Z" duration="0.000233" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1005" name="TC_Add4_HoeStrategy_Fails_WhenTileAlreadyTilled" fullname="StardewMini.Tests.EditMode.AdditionalCoreTests.TC_Add4_HoeStrategy_Fails_WhenTileAlreadyTilled" methodname="TC_Add4_HoeStrategy_Fails_WhenTileAlreadyTilled" classname="StardewMini.Tests.EditMode.AdditionalCoreTests" runstate="Runnable" seed="1617057968" result="Passed" start-time="2026-12-29 04:36:48Z" end-time="2026-12-29 04:36:48Z" duration="0.002013" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1006" name="TC_Add5_Inventory_AddMultipleItems_TracksExactCount" fullname="StardewMini.Tests.EditMode.AdditionalCoreTests.TC_Add5_Inventory_AddMultipleItems_TracksExactCount" methodname="TC_Add5_Inventory_AddMultipleItems_TracksExactCount" classname="StardewMini.Tests.EditMode.AdditionalCoreTests" runstate="Runnable" seed="484627532" result="Passed" start-time="2026-12-29 04:36:48Z" end-time="2026-12-29 04:36:48Z" duration="0.000251" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1007" name="CoreDomainAndPatternsTests" fullname="StardewMini.Tests.EditMode.CoreDomainAndPatternsTests" classname="StardewMini.Tests.EditMode.CoreDomainAndPatternsTests" runstate="Runnable" testcasecount="4" result="Failed" site="Child" start-time="2026-12-29 04:36:48Z" end-time="2026-12-29 04:36:48Z" duration="0.014084" total="4" passed="3" failed="1" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <failure>
+                <message><![CDATA[One or more child tests had errors]]></message>
+              </failure>
+              <test-case id="1010" name="ConsumeStamina_ThrowsOutOfStaminaException_WhenInsufficient" fullname="StardewMini.Tests.EditMode.CoreDomainAndPatternsTests.ConsumeStamina_ThrowsOutOfStaminaException_WhenInsufficient" methodname="ConsumeStamina_ThrowsOutOfStaminaException_WhenInsufficient" classname="StardewMini.Tests.EditMode.CoreDomainAndPatternsTests" runstate="Runnable" seed="1553196592" result="Passed" start-time="2026-12-29 04:36:48Z" end-time="2026-12-29 04:36:48Z" duration="0.002848" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1011" name="Factory_ThrowsInvalidCropDataException_ForUnknownCropId" fullname="StardewMini.Tests.EditMode.CoreDomainAndPatternsTests.Factory_ThrowsInvalidCropDataException_ForUnknownCropId" methodname="Factory_ThrowsInvalidCropDataException_ForUnknownCropId" classname="StardewMini.Tests.EditMode.CoreDomainAndPatternsTests" runstate="Runnable" seed="696257009" result="Passed" start-time="2026-12-29 04:36:48Z" end-time="2026-12-29 04:36:48Z" duration="0.000344" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1009" name="RegrowableCrop_ResetsAgeToRegrowWindow_AfterHarvest" fullname="StardewMini.Tests.EditMode.CoreDomainAndPatternsTests.RegrowableCrop_ResetsAgeToRegrowWindow_AfterHarvest" methodname="RegrowableCrop_ResetsAgeToRegrowWindow_AfterHarvest" classname="StardewMini.Tests.EditMode.CoreDomainAndPatternsTests" runstate="Runnable" seed="598680424" result="Passed" start-time="2026-12-29 04:36:48Z" end-time="2026-12-29 04:36:48Z" duration="0.000501" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1008" name="Till_Water_Plant_AdvanceDays_And_Harvest_SingleCrop_Works" fullname="StardewMini.Tests.EditMode.CoreDomainAndPatternsTests.Till_Water_Plant_AdvanceDays_And_Harvest_SingleCrop_Works" methodname="Till_Water_Plant_AdvanceDays_And_Harvest_SingleCrop_Works" classname="StardewMini.Tests.EditMode.CoreDomainAndPatternsTests" runstate="Runnable" seed="1222050861" result="Failed" start-time="2026-12-29 04:36:48Z" end-time="2026-12-29 04:36:48Z" duration="0.005347" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  Expected: 245
+  But was:  200
+]]></message>
+                  <stack-trace><![CDATA[at StardewMini.Tests.EditMode.CoreDomainAndPatternsTests.Till_Water_Plant_AdvanceDays_And_Harvest_SingleCrop_Works () [0x00187] in D:\StardewValley\Assets\Scripts\Tests\CoreDomainAndPatternsTests.cs:53
+]]></stack-trace>
+                </failure>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1012" name="CoreSystemsTests" fullname="StardewMini.Tests.EditMode.CoreSystemsTests" classname="StardewMini.Tests.EditMode.CoreSystemsTests" runstate="Runnable" testcasecount="3" result="Failed" site="Child" start-time="2026-12-29 04:36:48Z" end-time="2026-12-29 04:36:48Z" duration="0.008715" total="3" passed="1" failed="2" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <failure>
+                <message><![CDATA[One or more child tests had errors]]></message>
+              </failure>
+              <test-case id="1015" name="GameSession_ReachesVictory_WhenGoldMeetsGoalWithinMaxDays" fullname="StardewMini.Tests.EditMode.CoreSystemsTests.GameSession_ReachesVictory_WhenGoldMeetsGoalWithinMaxDays" methodname="GameSession_ReachesVictory_WhenGoldMeetsGoalWithinMaxDays" classname="StardewMini.Tests.EditMode.CoreSystemsTests" runstate="Runnable" seed="2116935942" result="Failed" start-time="2026-12-29 04:36:48Z" end-time="2026-12-29 04:36:48Z" duration="0.003237" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  Expected: Victory
+  But was:  Playing
+]]></message>
+                  <stack-trace><![CDATA[at StardewMini.Tests.EditMode.CoreSystemsTests.GameSession_ReachesVictory_WhenGoldMeetsGoalWithinMaxDays () [0x0006e] in D:\StardewValley\Assets\Scripts\Tests\CoreSystemsTests.cs:65
+]]></stack-trace>
+                </failure>
+              </test-case>
+              <test-case id="1014" name="RuleEngine_AppliesFaintPenalty_WhenStaminaDepleted" fullname="StardewMini.Tests.EditMode.CoreSystemsTests.RuleEngine_AppliesFaintPenalty_WhenStaminaDepleted" methodname="RuleEngine_AppliesFaintPenalty_WhenStaminaDepleted" classname="StardewMini.Tests.EditMode.CoreSystemsTests" runstate="Runnable" seed="1798691919" result="Passed" start-time="2026-12-29 04:36:48Z" end-time="2026-12-29 04:36:48Z" duration="0.001197" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1013" name="ShopSystem_BuySeed_And_SellCrop_UpdatesGoldAndInventory" fullname="StardewMini.Tests.EditMode.CoreSystemsTests.ShopSystem_BuySeed_And_SellCrop_UpdatesGoldAndInventory" methodname="ShopSystem_BuySeed_And_SellCrop_UpdatesGoldAndInventory" classname="StardewMini.Tests.EditMode.CoreSystemsTests" runstate="Runnable" seed="1856040534" result="Failed" start-time="2026-12-29 04:36:48Z" end-time="2026-12-29 04:36:48Z" duration="0.000543" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  Expected: 2
+  But was:  0
+]]></message>
+                  <stack-trace><![CDATA[at StardewMini.Tests.EditMode.CoreSystemsTests.ShopSystem_BuySeed_And_SellCrop_UpdatesGoldAndInventory () [0x0006a] in D:\StardewValley\Assets\Scripts\Tests\CoreSystemsTests.cs:21
+]]></stack-trace>
+                </failure>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1016" name="DataPersistenceTests" fullname="StardewMini.Tests.EditMode.DataPersistenceTests" classname="StardewMini.Tests.EditMode.DataPersistenceTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-29 04:36:48Z" end-time="2026-12-29 04:36:48Z" duration="0.020214" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1018" name="JsonSaveStorage_Deserialize_ThrowsSaveCorruptedException_OnInvalidJson" fullname="StardewMini.Tests.EditMode.DataPersistenceTests.JsonSaveStorage_Deserialize_ThrowsSaveCorruptedException_OnInvalidJson" methodname="JsonSaveStorage_Deserialize_ThrowsSaveCorruptedException_OnInvalidJson" classname="StardewMini.Tests.EditMode.DataPersistenceTests" runstate="Runnable" seed="2032542219" result="Passed" start-time="2026-12-29 04:36:48Z" end-time="2026-12-29 04:36:48Z" duration="0.008326" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1017" name="JsonSaveStorage_SaveAndLoad_RoundTripPreservesData" fullname="StardewMini.Tests.EditMode.DataPersistenceTests.JsonSaveStorage_SaveAndLoad_RoundTripPreservesData" methodname="JsonSaveStorage_SaveAndLoad_RoundTripPreservesData" classname="StardewMini.Tests.EditMode.DataPersistenceTests" runstate="Runnable" seed="729398483" result="Passed" start-time="2026-12-29 04:36:48Z" end-time="2026-12-29 04:36:48Z" duration="0.008401" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[Saving results to: C:/Users/Admin/AppData/LocalLow/DefaultCompany/StardewValley\TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>
